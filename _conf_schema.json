@@ -98,14 +98,11 @@
                 ]
             },
             "quotes_files": {
-                "description": "金句文件",
-                "hint": "上传一个或多个 JSON 金句文件，文件内容须为字符串数组。系统会与默认金句合并后随机抽取",
-                "type": "file",
+                "description": "金句文件路径",
+                "hint": "可在文件中维护金句。支持相对路径与绝对路径，请使用 / 作为路径分隔符。可填写多个路径，系统会与默认金句合并后随机抽取",
+                "type": "list",
                 "default": [
-                    "files/summary/quotes_files/default_quotes.json"
-                ],
-                "file_types": [
-                    "json"
+                    "data/plugins/astrbot_plugin_outputpro/default_quotes.json"
                 ]
             }
         }
@@ -227,7 +224,7 @@
     "clean": {
         "description": "【文本清理】",
         "type": "object",
-        "hint": "清理文本。注意清洗顺序：中括号内容 -> 小括号内容 -> 情绪标签 -> emoji -> 句首字符 -> 句尾字符 -> 整体清洗特殊符号",
+        "hint": "清理文本。注意清洗顺序：思维链残留 -> 中括号内容 -> 小括号内容 -> 情绪标签 -> emoji -> 句首字符 -> 句尾字符 -> 整体清洗特殊符号",
         "items": {
             "text_threshold": {
                 "description": "文本清理长度阈值",
@@ -239,6 +236,12 @@
                     "step": 50
                 },
                 "default": 150
+            },
+            "strip_thinking": {
+                "description": "摘除思维链残留",
+                "hint": "摘除模型错误输出到正文里的思考内容，如 <thinking>...</thinking>，以及开标签被上游吞掉后残留 </thinking> 之前的整段思考。不受文本清理长度阈值限制。默认开启",
+                "type": "bool",
+                "default": true
             },
             "bracket": {
                 "description": "摘除中括号内容",

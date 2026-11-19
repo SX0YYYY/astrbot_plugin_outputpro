@@ -13,9 +13,55 @@ from .base import BaseStep
 class CleanStep(BaseStep):
     name = StepName.CLEAN
 
+    # 成对的思维链标签
+    _THINK_PAIR_RE = re.compile(
+        r"<(think|thinking|reasoning|thought)\b[^>]*>.*?</\1\s*>",
+        re.DOTALL | re.IGNORECASE,
+    )
+    # 残留的思维链闭合标签
+    _THINK_CLOSE_RE = re.compile(
+        r"</(?:think|thinking|reasoning|thought)\s*>",
+        re.IGNORECASE,
+    )
+    # 未闭合的思维链开标签
+    _THINK_OPEN_RE = re.compile(
+        r"<(?:think|thinking|reasoning|thought)\b[^>]*>",
+        re.IGNORECASE,
+    )
+
     def __init__(self, config: PluginConfig):
         super().__init__(config)
         self.cfg = config.clean
+        # 配置缺省时按开启处理
+        strip_thinking = self.cfg.strip_thinking
+        self.strip_thinking = True if strip_thinking is None else bool(strip_thinking)
+
+    def _strip_thinking(self, text: str) -> tuple[str, list[str]]:
+        """摘除正文里残留的思维链，返回 (清洗后文本, 被摘掉的内容)"""
+        removed: list[str] = []
+
+        def _drop(match: re.Match) -> str:
+            removed.append(match.group(0))
+            return ""
+
+        # 1. 成对标签 <thinking>...</thinking>
+        text = self._THINK_PAIR_RE.sub(_drop, text)
+
+        # 2. 只有闭合标签：开标签被上游吞了，丢弃它前面的整段思考
+        matches = list(self._THINK_CLOSE_RE.finditer(text))
+        if matches:
+            last = matches[-1]
+            removed.append(text[: last.end()])
+            text = text[last.end() :]
+
+        # 3. 只有开标签：思考没收尾，丢弃其后的全部内容
+        if match := self._THINK_OPEN_RE.search(text):
+            removed.append(text[match.start() :])
+            text = text[: match.start()]
+
+        if not removed:
+            return text, removed
+        return text.strip(), removed
 
     async def handle(self, ctx: OutContext) -> StepResult:
         removed: dict[str, list[str]] = defaultdict(list)
@@ -23,6 +69,21 @@ class CleanStep(BaseStep):
         for seg in ctx.chain:
             if not isinstance(seg, Plain):
                 continue
+
+            # 思维链残留：模型泄漏的思考通常很长，必须在长度阈值前处理
+            if self.strip_thinking:
+                cleaned, dropped = self._strip_thinking(seg.text)
+                if dropped:
+                    chars = sum(len(d) for d in dropped)
+                    preview = " ".join(d.strip() for d in dropped)
+                    removed["思维链残留"].append(
+                        f"{preview[:20]}…（共{chars}字）"
+                        if len(preview) > 20
+                        else f"{preview}（共{chars}字）"
+                    )
+                    seg.text = cleaned
+                    if not seg.text:
+                        continue
 
             if len(seg.text) >= self.cfg.text_threshold:
                 continue

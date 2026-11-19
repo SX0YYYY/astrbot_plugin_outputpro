@@ -358,13 +358,15 @@ class SplitStep(BaseStep):
         logger.debug(f"[Splitter] 消息被分为 {len(segments)} 段")
 
         # 逐段发送
+        event_result = ctx.event.get_result()
         for i, seg in enumerate(segments[:-1]):
             if seg.is_empty:
                 continue
             try:
-                await self.plugin_config.context.send_message(
-                    ctx.event.unified_msg_origin,
-                    MessageChain(seg.components),
+                await ctx.event.send(
+                    event_result.derive(seg.components)
+                    if event_result
+                    else MessageChain(seg.components)
                 )
                 delay = self._calc_delay(
                     seg.text,

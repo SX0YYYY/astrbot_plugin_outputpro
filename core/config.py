@@ -149,6 +149,7 @@ class AtConfig(ConfigNode):
 
 class CleanConfig(ConfigNode):
     text_threshold: int
+    strip_thinking: bool
     bracket: bool
     parenthesis: bool
     emotion_tag: bool
