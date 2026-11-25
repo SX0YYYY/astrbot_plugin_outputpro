@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v2.3.1
+
+- 仓库迁移到 https://github.com/Zhalstar 账号下
+
 ## v2.3.0
 
 新增特性：
