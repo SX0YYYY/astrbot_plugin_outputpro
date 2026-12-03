@@ -1,8 +1,8 @@
-# config.py
 from __future__ import annotations
 
 import random
 import re
+import shutil
 from collections.abc import Mapping, MutableMapping
 from pathlib import Path
 from types import MappingProxyType, UnionType
@@ -15,16 +15,6 @@ from astrbot.core.utils.astrbot_path import get_astrbot_plugin_data_path
 
 
 class ConfigNode:
-    """
-    配置节点, 把 dict 变成强类型对象。
-
-    规则：
-    - schema 来自子类类型注解
-    - 声明字段：读写，写回底层 dict
-    - 未声明字段和下划线字段：仅挂载属性，不写回
-    - 支持 ConfigNode 多层嵌套（lazy + cache）
-    """
-
     _SCHEMA_CACHE: dict[type, dict[str, type]] = {}
     _FIELDS_CACHE: dict[type, set[str]] = {}
 
@@ -57,7 +47,7 @@ class ConfigNode:
                 continue
             if self._is_optional(tp):
                 continue
-            logger.warning(f"[config:{self.__class__.__name__}] 缺少字段: {key}")
+            logger.warning(f"[config:{self.__class__.__name__}] miss key: {key}")
 
     def __getattr__(self, key: str) -> Any:
         if key in self._fields():
@@ -70,7 +60,7 @@ class ConfigNode:
                     if not isinstance(value, MutableMapping):
                         raise TypeError(
                             f"[config:{self.__class__.__name__}] "
-                            f"字段 {key} 期望 dict，实际是 {type(value).__name__}"
+                            f"key {key} need dict but {type(value).__name__}"
                         )
                     children[key] = tp(value)
                 return children[key]
@@ -89,23 +79,15 @@ class ConfigNode:
         object.__setattr__(self, key, value)
 
     def raw_data(self) -> Mapping[str, Any]:
-        """
-        底层配置 dict 的只读视图
-        """
         return MappingProxyType(self._data)
 
     def save_config(self) -> None:
-        """
-        保存配置到磁盘（仅允许在根节点调用）
-        """
+
         if not isinstance(self._data, AstrBotConfig):
             raise RuntimeError(
-                f"{self.__class__.__name__}.save_config() 只能在根配置节点上调用"
+                f"{self.__class__.__name__}.save_config() only support AstrBotConfig"
             )
         self._data.save_config()
-
-
-# ============ 插件自定义配置 ==================
 
 
 class PipelineConfig(ConfigNode):
@@ -113,16 +95,11 @@ class PipelineConfig(ConfigNode):
     steps: list[str]
     llm_steps: list[str]
 
-    def __init__(self, data: MutableMapping[str, Any]):
-        super().__init__(data)
-        self._steps = [name.split("(", 1)[0].strip() for name in self.steps]
-        self._llm_steps = [name.split("(", 1)[0].strip() for name in self.llm_steps]
-
     def is_enabled_step(self, step_name: str) -> bool:
-        return step_name in self._steps
+        return step_name in self.steps
 
     def is_llm_step(self, step_name: str) -> bool:
-        return step_name in self._llm_steps
+        return step_name in self.llm_steps
 
 
 class SummaryConfig(ConfigNode):
@@ -292,3 +269,22 @@ class PluginConfig(ConfigNode):
         self.context = context
         self.admins_id: list[str] = context.get_config().get("admins_id", [])
         self.data_dir = Path(get_astrbot_plugin_data_path()) / self._plugin_name
+
+        # Migrate saved step values to the keys used by the WebUI options.
+        pipeline = self.pipeline
+        steps = [name.partition("(")[0].strip() for name in pipeline.steps]
+        llm_steps = [name.partition("(")[0].strip() for name in pipeline.llm_steps]
+        if steps != pipeline.steps or llm_steps != pipeline.llm_steps:
+            pipeline.steps = steps
+            pipeline.llm_steps = llm_steps
+            self.save_config()
+
+        if not self.summary.quotes_files:
+            default_file = "files/summary/quotes_files/default_quotes.json"
+            target = self.data_dir / default_file
+            if not target.is_file():
+                source = Path(__file__).resolve().parents[1] / target.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
+            self.summary.quotes_files = [default_file]
+            self.save_config()

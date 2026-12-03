@@ -15,73 +15,107 @@
                 "hint": "勾选表示启用该步骤；未锁定顺序时，将按当前列表顺序执行",
                 "type": "list",
                 "options": [
-                    "summary(图片外显)",
-                    "error(报错处理)",
-                    "block(消息拦截)",
-                    "at(解析艾特)",
-                    "clean(文本清洗)",
-                    "replace(文本替换)",
-                    "face(表情映射)",
-                    "typo(错字模拟)",
-                    "tts(文转语音)",
-                    "t2i(文转图片)",
-                    "reply(智能引用)",
-                    "forward(合并转发)",
-                    "recall(自动撤回)",
-                    "split(分段回复)"
+                    "summary",
+                    "error",
+                    "block",
+                    "at",
+                    "clean",
+                    "replace",
+                    "face",
+                    "typo",
+                    "tts",
+                    "t2i",
+                    "reply",
+                    "forward",
+                    "recall",
+                    "split"
+                ],
+                "labels": [
+                    "图片外显",
+                    "报错处理",
+                    "消息拦截",
+                    "解析艾特",
+                    "文本清洗",
+                    "文本替换",
+                    "表情映射",
+                    "错字模拟",
+                    "文转语音",
+                    "文转图片",
+                    "智能引用",
+                    "合并转发",
+                    "自动撤回",
+                    "分段回复"
                 ],
                 "default": [
-                    "summary(图片外显)",
-                    "error(报错处理)",
-                    "block(消息拦截)",
-                    "at(解析艾特)",
-                    "clean(文本清洗)",
-                    "replace(文本替换)",
-                    "face(表情映射)",
-                    "typo(错字模拟)",
-                    "tts(文转语音)",
-                    "t2i(文转图片)",
-                    "reply(智能引用)",
-                    "forward(合并转发)",
-                    "recall(自动撤回)",
-                    "split(分段回复)"
+                    "summary",
+                    "error",
+                    "block",
+                    "at",
+                    "clean",
+                    "replace",
+                    "face",
+                    "typo",
+                    "tts",
+                    "t2i",
+                    "reply",
+                    "forward",
+                    "recall",
+                    "split"
                 ]
             },
             "llm_steps": {
                 "description": "仅作用于 LLM 回复的步骤",
                 "hint": "勾选后，该步骤仅在 LLM 回复时生效，普通插件消息不会经过该步骤",
                 "type": "list",
+                "render_type": "checkbox",
                 "options": [
-                    "summary(图片外显)",
-                    "error(报错处理)",
-                    "block(消息拦截)",
-                    "at(解析艾特)",
-                    "clean(文本清洗)",
-                    "replace(文本替换)",
-                    "face(表情映射)",
-                    "typo(错字模拟)",
-                    "tts(文转语音)",
-                    "t2i(文转图片)",
-                    "reply(智能引用)",
-                    "forward(合并转发)",
-                    "recall(自动撤回)",
-                    "split(分段回复)"
+                    "summary",
+                    "error",
+                    "block",
+                    "at",
+                    "clean",
+                    "replace",
+                    "face",
+                    "typo",
+                    "tts",
+                    "t2i",
+                    "reply",
+                    "forward",
+                    "recall",
+                    "split"
+                ],
+                "labels": [
+                    "图片外显",
+                    "报错处理",
+                    "消息拦截",
+                    "解析艾特",
+                    "文本清洗",
+                    "文本替换",
+                    "表情映射",
+                    "错字模拟",
+                    "文转语音",
+                    "文转图片",
+                    "智能引用",
+                    "合并转发",
+                    "自动撤回",
+                    "分段回复"
                 ],
                 "default": [
-                    "block(消息拦截)",
-                    "at(解析艾特)",
-                    "clean(文本清洗)",
-                    "replace(文本替换)",
-                    "face(表情映射)",
-                    "typo(错字模拟)",
-                    "tts(文转语音)",
-                    "reply(智能引用)",
-                    "split(分段回复)"
+                    "block",
+                    "at",
+                    "clean",
+                    "replace",
+                    "face",
+                    "typo",
+                    "tts",
+                    "reply",
+                    "split"
                 ]
             }
         }
     },
     "summary": {
+        "collapsed": true,
         "description": "【图片外显】",
         "hint": "为单张图片消息插入外显金句。外显指的是：在 QQ 群列表中，原本显示“[图片]”的位置会替换为更丰富的文本（仅 aiocqhttp 平台可用）",
         "type": "object",
@@ -98,16 +132,16 @@
                 ]
             },
             "quotes_files": {
-                "description": "金句文件路径",
-                "hint": "可在文件中维护金句。支持相对路径与绝对路径，请使用 / 作为路径分隔符。可填写多个路径，系统会与默认金句合并后随机抽取",
-                "type": "list",
-                "default": [
-                    "data/plugins/astrbot_plugin_outputpro/default_quotes.json"
-                ]
+                "description": "金句文件",
+                "hint": "可上传多个 JSON 文件，每个文件应包含一个字符串数组。文件列表为空时自动添加内置金句文件。文件里的金句会与上方的金句合并后随机抽取",
+                "type": "file",
+                "default": [],
+                "file_types": ["json"]
             }
         }
     },
     "error": {
+        "collapsed": true,
         "description": "【报错处理】",
         "type": "object",
         "hint": "全局拦截报错",
@@ -136,6 +170,7 @@
         }
     },
     "block": {
+        "collapsed": true,
         "description": "【消息拦截】",
         "type": "object",
         "hint": "根据各种条件对消息进行拦截",
@@ -197,6 +232,7 @@
         }
     },
     "at": {
+        "collapsed": true,
         "description": "【解析艾特】",
         "type": "object",
         "hint": "将消息句首的假艾特转换为真实艾特，并按概率决定保留或移除",
@@ -222,6 +258,7 @@
         }
     },
     "clean": {
+        "collapsed": true,
         "description": "【文本清理】",
         "type": "object",
         "hint": "清理文本。注意清洗顺序：思维链残留 -> 中括号内容 -> 小括号内容 -> 情绪标签 -> emoji -> 句首字符 -> 句尾字符 -> 整体清洗特殊符号",
@@ -295,6 +332,7 @@
         }
     },
     "replace": {
+        "collapsed": true,
         "description": "【文本替换】",
         "type": "object",
         "hint": "替换消息中的特定词，如一些敏感词",
@@ -317,6 +355,7 @@
         }
     },
     "face": {
+        "collapsed": true,
         "description": "【表情映射】",
         "hint": "将文本中的 Emoji 表情自动映射为 QQ 系统的原生小黄脸表情组件（Face）",
         "type": "object",
@@ -463,6 +502,7 @@
         }
     },
     "typo": {
+        "collapsed": true,
         "description": "【错字模拟】",
         "hint": "对中文文本生成概率性同音错字，支持整词替换、单字替换、声调错误与纠正提示",
         "type": "object",
@@ -499,6 +539,7 @@
         }
     },
     "tts": {
+        "collapsed": true,
         "description": "【文转语音】",
         "type": "object",
         "hint": "将文本回复转为语音。支持两种模式：优先使用所选 TTS 模型；未选择时走 QQ 声聊中转（可被其他平台复用）",
@@ -595,6 +636,7 @@
         }
     },
     "t2i": {
+        "collapsed": true,
         "description": "【文转图片】",
         "type": "object",
         "hint": "将长文本转为图片。本插件使用 pillowmd 渲染，轻量且稳定。建议开启前先关闭 AstrBot 自带的长文本转图功能",
@@ -631,6 +673,7 @@
         }
     },
     "reply": {
+        "collapsed": true,
         "description": "【智能引用】",
         "type": "object",
         "hint": "当 Bot 准备回复的消息被他人插入新消息时，自动引用目标消息",
@@ -655,6 +698,7 @@
         }
     },
     "forward": {
+        "collapsed": true,
         "description": "【合并转发】",
         "hint": "将长文本合并转发（aiocqhttp 平台为合并转发，Telegram 平台为折叠引用）",
         "type": "object",
@@ -679,6 +723,7 @@
         }
     },
     "recall": {
+        "collapsed": true,
         "description": "【自动撤回】",
         "hint": "检测发出的消息是否需要撤回，并按延时执行撤回（当前支持 aiocqhttp 与 Telegram）",
         "type": "object",
@@ -707,6 +752,7 @@
         }
     },
     "split": {
+        "collapsed": true,
         "description": "【分段回复】",
         "hint": "将一条长消息按智能分段逻辑拆分为多段后依次发送",
         "type": "object",

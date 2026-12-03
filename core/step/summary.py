@@ -1,6 +1,5 @@
 import json
 import random
-from pathlib import Path
 
 from astrbot.api import logger
 from astrbot.core.message.components import Image
@@ -29,7 +28,7 @@ class SummaryStep(BaseStep):
         quotes: list[str] = list(self.cfg.quotes)
 
         for file_path in self.cfg.quotes_files:
-            path = Path(file_path)
+            path = self.plugin_config.data_dir / file_path
             if not path.exists():
                 logger.warning(f"金句文件不存在，已跳过：{path}")
                 continue

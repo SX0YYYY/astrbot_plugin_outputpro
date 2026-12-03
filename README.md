@@ -35,14 +35,13 @@ OutputPro 作用于 AstrBot **发送前**的“最后一公里”，把一条消
 | ⑬ | 自动撤回 | `recall` | 关键词延迟撤回 | ✅ | ❌ |
 | ⑭ | 分段回复 | `split` | 智能分段 / 打字延迟 | ✅ | ✅ |
 
-> 想改顺序？把 `pipeline.lock_order` 设成 `false`，然后 UI 拖拽即可。  
+> 想改顺序？把 `pipeline.lock_order` 设成 `false`，然后按执行顺序勾选即可。
 > 想让某一步只对 LLM 生效？在 `pipeline.llm_steps` 里勾选对应阶梯即可。
 
 ---
 
 ## 🧩 各阶梯说明
 
----
 
 ### ① 图片外显（summary）
 

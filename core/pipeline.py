@@ -18,8 +18,8 @@ from .step import (
     SplitStep,
     SummaryStep,
     T2IStep,
-    TypoStep,
     TTSStep,
+    TypoStep,
 )
 
 
@@ -63,12 +63,12 @@ class Pipeline:
         """
         if self.cfg.lock_order:
             for name, cls in self.STEP_REGISTRY:
-                if name in self.cfg._steps:
+                if name in self.cfg.steps:
                     step = cls(self.plugin_config)
                     self._steps.append(step)
         else:
             step_map = dict(self.STEP_REGISTRY)
-            for name in self.cfg._steps:
+            for name in self.cfg.steps:
                 cls = step_map.get(name)
                 if not cls:
                     logger.warning(f"未知的步骤: {name}")
