@@ -308,13 +308,6 @@ OutputPro 作用于 AstrBot **发送前**的“最后一公里”，把一条消
 
 ---
 
-### 附：跨阶梯通用规则
-
-1. 仅对 LLM 生效的阶梯已在 `pipeline.llm_steps` 默认勾选，普通插件消息会直接跳过这些步骤，节省性能。  
-2. 任何阶梯返回“拦截”后，后续步骤立即终止，消息不会发出。
-
----
-
 ## 📦 安装
 
 在astrbot的插件市场搜索astrbot_plugin_outputpro，点击安装即可
@@ -334,6 +327,3 @@ OutputPro 作用于 AstrBot **发送前**的“最后一公里”，把一条消
 
 - 想第一时间得到反馈的可以来作者的插件反馈群（QQ群）：460973561（不点star不给进）
 
-## 🎉 参考致谢
-
-本插件的错字模拟参考自 [MaiBot](https://github.com/Mai-with-u/MaiBot)，特此感谢！
