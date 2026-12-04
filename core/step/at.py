@@ -106,6 +106,9 @@ class AtStep(BaseStep):
     # 主入口
     # -------------------------
     async def handle(self, ctx: OutContext) -> StepResult:
+        if ctx.event.is_private_chat() or not ctx.gid:
+            return StepResult()
+
         # ===== 1. 假艾特解析 =====
         idx, qq, nickname = self._parse_fake_at(ctx)
         self._apply_fake_at(ctx.chain, idx, qq, nickname)
